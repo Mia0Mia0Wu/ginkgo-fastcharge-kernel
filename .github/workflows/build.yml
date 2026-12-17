@@ -70,6 +70,7 @@ jobs:
           arch: arm64
           aosp-clang: 'true'
           aosp-clang-version: r383902
+          aosp-gcc: 'true'
           ccache: 'true'
           anykernel3: 'true'
           anykernel3-url: https://github.com/osm0sis/AnyKernel3.git
