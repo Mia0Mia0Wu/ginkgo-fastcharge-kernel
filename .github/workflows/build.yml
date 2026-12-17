@@ -73,6 +73,7 @@ jobs:
           aosp-gcc: 'true'
           android-version: '12'
           disable-lto: 'true'
+          extra-make-args: '["DTC_EXT=/usr/bin/dtc"]'
           ccache: 'true'
           anykernel3: 'true'
           anykernel3-url: https://github.com/osm0sis/AnyKernel3.git
