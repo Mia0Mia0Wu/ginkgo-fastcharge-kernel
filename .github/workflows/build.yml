@@ -64,7 +64,7 @@ jobs:
         if: steps.upstream.outputs.changed == 'true'
         uses: dabao1955/kernel_build_action@v1.12.0
         with:
-          kernel-url: ./kernel
+          kernel-url: ./kernel/
           config: vendor/trinket-perf_defconfig
           merge-configs: '["arch/arm64/configs/vendor/xiaomi-trinket.config","arch/arm64/configs/vendor/ginkgo.config"]'
           arch: arm64
