@@ -12,6 +12,10 @@ on:
         description: 'Force rebuild even if upstream kernel is unchanged'
         type: boolean
         default: true
+      patch:
+        description: 'Apply C3J fast-charge patch (false = unpatched control build)'
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -64,7 +68,7 @@ jobs:
             https://github.com/LineageOS/android_kernel_xiaomi_sm6125.git kernel
 
       - name: Apply C3J fast-charge patch
-        if: steps.upstream.outputs.changed == 'true'
+        if: steps.upstream.outputs.changed == 'true' && inputs.patch != false
         run: |
           cd kernel
           git apply --verbose ../patches/c3j-fastcharge.patch
