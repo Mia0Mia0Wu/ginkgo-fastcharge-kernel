@@ -7,6 +7,11 @@ on:
   schedule:
     - cron: '0 20 * * 0'
   workflow_dispatch:
+    inputs:
+      force:
+        description: 'Force rebuild even if upstream kernel is unchanged'
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -35,11 +40,16 @@ jobs:
 
       - name: Check upstream kernel updates
         id: upstream
+        env:
+          FORCE: ${{ inputs.force }}
         run: |
           LATEST=$(git ls-remote https://github.com/LineageOS/android_kernel_xiaomi_sm6125.git refs/heads/lineage-24.0 | awk '{print $1}')
           echo "sha=$LATEST" >> $GITHUB_OUTPUT
           echo "Latest upstream commit: $LATEST"
-          if [ -f last_build.sha ] && [ "$(cat last_build.sha)" = "$LATEST" ]; then
+          if [ "$FORCE" = "true" ]; then
+            echo "changed=true" >> $GITHUB_OUTPUT
+            echo "Manual force rebuild requested - will build."
+          elif [ -f last_build.sha ] && [ "$(cat last_build.sha)" = "$LATEST" ]; then
             echo "changed=false" >> $GITHUB_OUTPUT
             echo "No upstream changes - skipping build."
           else
@@ -114,7 +124,7 @@ jobs:
             - Patch: `patches/c3j-fastcharge.patch` (skips 3 DT properties that break fast charge on CN ginkgo)
             - Upstream commit: ${{ steps.upstream.outputs.sha }}
             - Format: AnyKernel3 — flash in recovery, keeps your current OTA ramdisk
-            - Toolchain: AOSP clang r383902
+            - Toolchain: AOSP clang r596125 (android17-release) + LLVM=1 (ld.lld) + LTO
 
             **How to flash:** recovery -> install zip -> reboot. Re-flash after each weekly OTA
             (OTA replaces the boot image and removes the patch).
