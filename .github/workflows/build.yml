@@ -15,6 +15,9 @@ jobs:
   build:
     runs-on: ubuntu-22.04
     timeout-minutes: 180
+    env:
+      # Match the official LineageOS build: use full LLVM toolchain (clang + ld.lld + llvm binutils)
+      LLVM: '1'
 
     steps:
       - name: Checkout this repo (contains the patch)
@@ -68,17 +71,27 @@ jobs:
           config: vendor/trinket-perf_defconfig
           merge-configs: '["arch/arm64/configs/vendor/xiaomi-trinket.config","arch/arm64/configs/vendor/ginkgo.config"]'
           arch: arm64
-          aosp-clang: 'true'
-          aosp-clang-version: r383902
+          aosp-clang: 'false'
+          other-clang-url: https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android17-release/clang-r596125.tar.gz
           aosp-gcc: 'true'
           android-version: '12'
-          disable-lto: 'true'
           extra-make-args: '["DTC_EXT=/usr/bin/dtc"]'
           ccache: 'true'
           anykernel3: 'true'
           anykernel3-url: https://github.com/osm0sis/AnyKernel3.git
           release: 'false'
           access-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload build metadata (config + dtbs)
+        if: steps.upstream.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-meta
+          path: |
+            kernel/out/.config
+            kernel/out/arch/arm64/boot/dts/**/*.dtb
+            kernel/out/arch/arm64/boot/dts/**/*.dtbo
+          if-no-files-found: warn
 
       - name: Publish release
         if: steps.upstream.outputs.changed == 'true'
